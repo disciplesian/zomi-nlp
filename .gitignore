@@ -235,3 +235,7 @@ wandb/
 *.vocab
 .venv/
 venv/
+
+# Restricted source material stays outside public Git history.
+# Existing tracked files require a separate history and rights audit.
+/data/raw/
