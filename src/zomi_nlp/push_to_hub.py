@@ -60,6 +60,11 @@ def push(
     models_dir: Path = MODELS_DIR,
     model_dir: Path | None = None,
 ) -> None:
+    if not private:
+        raise SystemExit(
+            "Public upload disabled: source-specific release clearance is required"
+        )
+
     from huggingface_hub import HfApi
 
     token = token or os.environ.get("HF_TOKEN")
@@ -67,8 +72,14 @@ def push(
         raise SystemExit("HF_TOKEN is not set; refusing to push")
     api = HfApi(token=token)
 
+    def ensure_private(repo_id: str, repo_type: str) -> None:
+        api.create_repo(repo_id, repo_type=repo_type, private=True, exist_ok=True)
+        # create_repo(exist_ok=True) cannot guarantee the visibility of an existing repo.
+        if api.repo_info(repo_id=repo_id, repo_type=repo_type).private is not True:
+            raise SystemExit("Destination not explicitly private; refusing upload")
+
     if dataset_repo:
-        api.create_repo(dataset_repo, repo_type="dataset", private=private, exist_ok=True)
+        ensure_private(dataset_repo, "dataset")
         for name in ("zomi_bible.jsonl", "zomi_bible.csv", "zomi_bible.parquet", "corpus.txt",
                      "train.jsonl", "validation.jsonl", "test.jsonl"):  # fmt: skip
             f = processed_dir / name
@@ -83,7 +94,7 @@ def push(
 
     if tokenizer_repo:
         tok_dir = models_dir / "tokenizer"
-        api.create_repo(tokenizer_repo, repo_type="model", private=private, exist_ok=True)
+        ensure_private(tokenizer_repo, "model")
         api.upload_folder(folder_path=str(tok_dir), repo_id=tokenizer_repo, repo_type="model")
         print(f"pushed tokenizer to {tokenizer_repo} (private={private})")
 
@@ -91,7 +102,7 @@ def push(
         model_dir = model_dir or models_dir / "gpt2-zomi"
         metrics_file = REPORTS_DIR / "metrics.json"
         metrics = json.loads(metrics_file.read_text()) if metrics_file.exists() else None
-        api.create_repo(model_repo, repo_type="model", private=private, exist_ok=True)
+        ensure_private(model_repo, "model")
         (model_dir / "README.md").write_text(model_card(model_repo, metrics), encoding="utf-8")
         api.upload_folder(folder_path=str(model_dir), repo_id=model_repo, repo_type="model",
                           ignore_patterns=["checkpoints/*"])  # fmt: skip
@@ -109,7 +120,7 @@ def main() -> None:
     parser.add_argument(
         "--public",
         action="store_true",
-        help="make repos public (only after confirming redistribution rights!)",
+        help="disabled until source-specific release clearance is verified",
     )
     args = parser.parse_args()
     push(
