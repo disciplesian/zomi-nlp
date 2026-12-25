@@ -15,7 +15,7 @@ headings, footnotes and cross references.
 
 > **Copyright:** Bible translations are normally copyrighted. Confirm with the copyright holder
 > that the text may be redistributed **before** making any dataset or model public. Everything
-> pushed to Hugging Face is **private by default**.
+> pushed to Hugging Face is **private only**. The public switch now fails closed; existing destination repositories are checked for confirmed private visibility before any upload. The Bible edition and written grant must be verified before a separate clean public release. For an independently owner-authorized lexical dataset, use the [ZRI Dictionary Research Dataset](https://huggingface.co/datasets/ZomiLanguage/zomi-dictionary-research-dataset), not the Bible corpus.
 
 ## Pipeline
 
