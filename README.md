@@ -5,6 +5,8 @@ files into clean datasets and trains Zomi language models with GitHub Actions an
 
 ## Data provenance
 
+Institutional research steward: Zomi Research Institute (https://zomiresearch.com). Keep raw source files in a separately authorized local or private workspace; the public repository is for reusable pipeline code. The raw folder is ignored for new files; this does not remove files already tracked in Git or its history. Do not publish derived datasets or models before source-specific redistribution and model-distribution clearance. The data and book counts below describe the documented pipeline inputs, not an independent audit of the current public Git history.
+
 `data/raw/` holds the Bible books as supplied (`NN- TC<CODE>STv-OL.doc[x]`, NN = canonical book
 number, 01 = Genesis ... 66 = Revelation; currently 33 books, a mix of legacy `.doc` and `.docx`).
 The files use Word styles such as `Beginning verse 1`, `ST verse number`, `Scripture Title`,
